@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, X } from 'lucide-react';
 import {
-  getProjectTopicClasses,
   isValidExternalHref,
-  resolveProjectVisual,
+  resolveProjectVisualState,
   type ProjectItem,
 } from '../../utils/portfolio';
+import { ProjectColorPlate } from './ProjectColorPlate';
 
 interface ProjectDetailModalProps {
   project: ProjectItem | null;
@@ -39,14 +39,17 @@ export function ProjectDetailModal({
     };
   }, [project, onClose]);
 
-  const visual = project ? resolveProjectVisual(project) : null;
+  const visualState = project ? resolveProjectVisualState(project) : null;
+  const showScreenshot =
+    Boolean(visualState?.hasScreenshot) &&
+    Boolean(project?.screenshotUrl) &&
+    !imgFailed;
   const hasGithub = isValidExternalHref(project?.githubUrl);
   const hasLive = isValidExternalHref(project?.liveUrl);
-  const topicTheme = project ? getProjectTopicClasses(project.topicTone) : null;
 
   return (
     <AnimatePresence>
-      {project && topicTheme && visual && (
+      {project && visualState && (
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -72,12 +75,12 @@ export function ProjectDetailModal({
             }
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto bg-[#DED7CA] text-[#141311] border border-[#141311]/18 p-6 md:p-10"
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto bg-[#F4EFE6] text-[#121214] border border-[#121214]/18 p-6 md:p-10"
           >
-            <div className="flex items-start justify-between gap-6 border-b border-[#141311]/14 pb-5">
+            <div className="flex items-start justify-between gap-6 border-b border-[#121214]/14 pb-5">
               <div>
-                <p className="text-xs text-[#57524B]">
-                  <span className="tabular-nums text-[#8F6D48] font-medium">
+                <p className="text-xs text-[#5A5650]">
+                  <span className="tabular-nums text-[#2563EB] font-semibold">
                     {project.index}
                   </span>
                   <span className="mx-2" aria-hidden="true">
@@ -87,7 +90,7 @@ export function ProjectDetailModal({
                 </p>
                 <h3
                   id="project-modal-title"
-                  className="mt-2 font-serif font-normal text-3xl md:text-4xl leading-tight text-[#141311]"
+                  className="mt-2 font-sans font-bold text-3xl md:text-4xl tracking-[-0.025em] leading-tight text-[#121214]"
                 >
                   {project.title}
                 </h3>
@@ -97,65 +100,56 @@ export function ProjectDetailModal({
                 type="button"
                 onClick={onClose}
                 aria-label={`Close ${project.title} details`}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#141311]/25 text-[#141311] transition-colors hover:bg-[#141311] hover:text-[#E8E3DA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08D64]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#121214]/25 text-[#121214] transition-colors hover:bg-[#121214] hover:text-[#F4EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Cover Study / Screenshot Plate */}
+            {/* Color-Blocked Typographic Study / Screenshot Plate */}
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-12 items-start">
               <div className="sm:col-span-5">
-                <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#141311]/18 bg-[#141311]">
-                  {!imgFailed ? (
+                <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#121214]/16 bg-[#121214]">
+                  {showScreenshot && project.screenshotUrl ? (
                     <img
-                      src={visual.imageUrl}
-                      alt={visual.imageAlt}
+                      src={project.screenshotUrl}
+                      alt={project.screenshotAlt}
                       referrerPolicy="no-referrer"
                       onError={() => setImgFailed(true)}
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div
-                      className={`flex h-full w-full flex-col justify-between p-5 ${topicTheme.surface}`}
-                    >
-                      <span className={`text-xs ${topicTheme.accentLabel}`}>
-                        Plate {project.index}
-                      </span>
-                      <p className="font-serif text-2xl text-[#ECE7DD]">
-                        {project.title}
-                      </p>
-                    </div>
+                    <ProjectColorPlate project={project} />
                   )}
                 </div>
-                <p className="mt-2 text-[11px] text-[#57524B]">
-                  {visual.isScreenshot
+                <p className="mt-2 text-[11px] text-[#5A5650]">
+                  {showScreenshot
                     ? 'Verified application screenshot.'
-                    : 'Editorial cover study shown — live UI screenshot pending.'}
+                    : 'Color-blocked typographic identity — live UI capture pending.'}
                 </p>
               </div>
 
               <div className="sm:col-span-7 space-y-6">
                 <div>
-                  <h4 className="text-xs font-medium uppercase tracking-[0.1em] text-[#57524B]">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#5A5650]">
                     Overview
                   </h4>
-                  <p className="mt-2 text-[15px] leading-[1.75] text-[#141311]">
+                  <p className="mt-2 text-[15px] leading-[1.75] text-[#121214]">
                     {project.overview}
                   </p>
                 </div>
 
-                <div className="border-t border-[#141311]/14 pt-5">
-                  <h4 className="text-xs font-medium uppercase tracking-[0.1em] text-[#57524B]">
+                <div className="border-t border-[#121214]/14 pt-5">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#5A5650]">
                     Technologies & Approach
                   </h4>
-                  <p className="mt-1.5 text-sm text-[#141311]">
+                  <p className="mt-1.5 text-sm text-[#121214]">
                     {project.technologies.join(' · ')}
                   </p>
                 </div>
 
-                <div className="border-t border-[#141311]/14 pt-5">
-                  <h4 className="text-xs font-medium uppercase tracking-[0.1em] text-[#57524B]">
+                <div className="border-t border-[#121214]/14 pt-5">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#5A5650]">
                     Repository & Preview
                   </h4>
                   <div className="mt-2 flex flex-wrap items-center gap-4 text-sm">
@@ -164,13 +158,13 @@ export function ProjectDetailModal({
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-[#141311] underline underline-offset-4 hover:text-[#8F6D48]"
+                        className="inline-flex items-center gap-1 font-medium text-[#121214] underline underline-offset-4 hover:text-[#2563EB]"
                       >
                         <span>GitHub</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                     ) : (
-                      <span className="text-[#57524B]">GitHub link pending</span>
+                      <span className="text-[#5A5650]">GitHub link pending</span>
                     )}
 
                     {hasLive && project.liveUrl ? (
@@ -178,13 +172,13 @@ export function ProjectDetailModal({
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-[#141311] underline underline-offset-4 hover:text-[#8F6D48]"
+                        className="inline-flex items-center gap-1 font-medium text-[#121214] underline underline-offset-4 hover:text-[#2563EB]"
                       >
                         <span>Live Preview</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                     ) : (
-                      <span className="text-[#57524B]">
+                      <span className="text-[#5A5650]">
                         Live preview pending
                       </span>
                     )}

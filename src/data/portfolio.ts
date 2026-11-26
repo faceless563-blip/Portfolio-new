@@ -14,12 +14,6 @@ export const SITE_INFO = {
   heroSubtitle:
     'B.A. (Honours) in English undergraduate exploring Python programming, practical web utilities, and AI-assisted software.',
   heroLocationLabel: 'Barishal, Bangladesh',
-  heroImageUrl: '/src/assets/images/hero_studio_lounge_1795720393291.jpg',
-  heroImageAlt:
-    'Warm dark architectural studio interior with a sculpted leather lounge chair and amber window light',
-  studioCollageArtUrl: '/src/assets/images/art_studio_collage_1795724001228.jpg',
-  studioCollageArtAlt:
-    'Editorial geometric risograph illustration of sunlit architectural window frames, golden sun, and analog tape motif',
 };
 
 export const HERO_DISCIPLINES = [
@@ -33,53 +27,48 @@ export const HERO_DISCIPLINES = [
 export const EXHIBITION_STRIP_ITEMS: ExhibitionPanel[] = [
   {
     id: 'strip-ielts',
+    index: '01',
     title: 'IELTS Journey',
     subtitle: 'Language & Study Systems',
-    imageUrl: '/src/assets/images/art_ielts_journey_1795723999741.jpg',
-    imageAlt:
-      'Geometric editorial illustration of soundwaves, arches, and study rhythm in cobalt blue, saffron yellow, and coral',
-    projectId: 'ielts-journey',
+    metricOrTag: '7.5',
+    theme: 'cobalt',
     targetHref: '#work',
   },
   {
     id: 'strip-finance',
+    index: '02',
     title: 'Finance Tracker',
     subtitle: 'Earnings & Spending Ledger',
-    imageUrl: '/src/assets/images/art_finance_tracker_1795723999773.jpg',
-    imageAlt:
-      'Mid-century geometric art print of golden ochre spheres, emerald columns, and slate waves on dark charcoal',
-    projectId: 'finance-tracker',
+    metricOrTag: 'AI',
+    theme: 'emerald',
     targetHref: '#work',
   },
   {
     id: 'strip-gst',
-    title: 'GST Preparation Tracker',
-    subtitle: 'Examination Progress',
-    imageUrl: '/src/assets/images/art_gst_tracker_1795723999876.jpg',
-    imageAlt:
-      'Graphic art poster showing ascending geometric steps under a warm amber sun and botanical stems',
-    projectId: 'gst-preparation-tracker',
+    index: '03',
+    title: 'GST Prep Tracker',
+    subtitle: 'Examination Readiness',
+    metricOrTag: '03',
+    theme: 'saffron',
     targetHref: '#work',
   },
   {
     id: 'strip-humanities',
-    title: 'Humanities & Code',
-    subtitle: 'English Literature · Python',
-    imageUrl: '/src/assets/images/art_studio_collage_1795724001228.jpg',
-    imageAlt:
-      'Editorial illustration blending sunlit window architecture, botanical leaves, and studio craft',
-    projectId: null,
+    index: '04',
+    title: 'English Honours',
+    subtitle: 'Barishal Govt. College',
+    metricOrTag: 'B.A.',
+    theme: 'coral',
     targetHref: '#about',
   },
   {
-    id: 'strip-studio',
-    title: 'Quiet Workspace',
-    subtitle: 'Independent Study Environment',
-    imageUrl: '/src/assets/images/hero_studio_lounge_1795720393291.jpg',
-    imageAlt:
-      'Moody architectural studio space illuminated by warm evening window light',
-    projectId: null,
-    targetHref: '#education',
+    id: 'strip-python',
+    index: '05',
+    title: 'MOOC.fi Python',
+    subtitle: 'University of Helsinki',
+    metricOrTag: 'PY',
+    theme: 'cream-ink',
+    targetHref: '#skills',
   },
 ];
 
@@ -92,7 +81,8 @@ export const NAVIGATION_ITEMS = [
 
 export const INTRODUCTION_DATA = {
   index: '01',
-  title: 'A Glimpse of the Craft',
+  titleSolid: 'A Glimpse',
+  titleOutline: 'of the Craft',
   lead: 'Curious about how thoughtful software can bring clarity to everyday study and personal routines.',
   body: 'I am an undergraduate student in English literature with an active interest in technology, programming, and building small, practical web applications. Working independently through structured online coursework and hands-on experimentation, I focus on learning fundamentals carefully and turning personal needs into clean, usable tools.',
 };
@@ -113,10 +103,8 @@ export const PROJECTS_DATA: ProjectItem[] = [
     category: 'Web Development',
     focus: 'Exam Preparation Workspace',
     topicTone: 'academic',
+    displayCode: '7.5',
     technologies: ['HTML', 'Web Development', 'Independent Study'],
-    coverArtUrl: '/src/assets/images/art_ielts_journey_1795723999741.jpg',
-    coverArtAlt:
-      'Editorial Bauhaus cover illustration for IELTS Journey representing language, soundwaves, and steady arches',
     screenshotUrl: null,
     screenshotAlt: 'IELTS Journey application screenshot placeholder',
     githubUrl: null,
@@ -133,10 +121,8 @@ export const PROJECTS_DATA: ProjectItem[] = [
     category: 'AI-Assisted',
     focus: 'Personal Finance Utility',
     topicTone: 'finance',
+    displayCode: 'LEDGER',
     technologies: ['AI-Assisted Development', 'Google AI Studio', 'Web Application'],
-    coverArtUrl: '/src/assets/images/art_finance_tracker_1795723999773.jpg',
-    coverArtAlt:
-      'Geometric editorial cover study for Finance Tracker showing golden spheres, emerald pillars, and structured waves',
     screenshotUrl: null,
     screenshotAlt: 'Finance Tracker application screenshot placeholder',
     githubUrl: null,
@@ -153,10 +139,8 @@ export const PROJECTS_DATA: ProjectItem[] = [
     category: 'Web Development',
     focus: 'Structured Study Tracker',
     topicTone: 'exam',
+    displayCode: 'PACE',
     technologies: ['HTML', 'Basic Web Development', 'Study Workflow'],
-    coverArtUrl: '/src/assets/images/art_gst_tracker_1795723999876.jpg',
-    coverArtAlt:
-      'Graphic editorial cover study for GST Preparation Tracker illustrating ascending study steps and warm sun',
     screenshotUrl: null,
     screenshotAlt: 'GST Preparation Tracker application screenshot placeholder',
     githubUrl: null,
@@ -167,7 +151,8 @@ export const PROJECTS_DATA: ProjectItem[] = [
 export const ABOUT_DATA = {
   index: '03',
   title: 'About Me',
-  heading: 'Bridging humanistic study with practical independent programming.',
+  headingSolid: 'Bridging humanistic study',
+  headingOutline: 'with practical programming.',
   portraitImageUrl: null as string | null,
   portraitCaption:
     'Portrait slot — awaiting uploaded reference photographs.',
@@ -197,6 +182,7 @@ export const EDUCATION_DATA: EducationEntry[] = [
     institution: 'Sarikal Secondary School',
     streamOrDepartment: 'Science',
     resultOrStatus: 'GPA 4.78',
+    accentColor: 'saffron',
   },
   {
     id: 'hsc',
@@ -207,6 +193,7 @@ export const EDUCATION_DATA: EducationEntry[] = [
     institution: 'Amrita Lal Dey College',
     streamOrDepartment: 'Science',
     resultOrStatus: 'GPA 3.50',
+    accentColor: 'coral',
   },
   {
     id: 'undergraduate',
@@ -217,13 +204,15 @@ export const EDUCATION_DATA: EducationEntry[] = [
     institution: 'Barishal Government College, National University of Bangladesh',
     streamOrDepartment: 'Department of English',
     resultOrStatus: 'Currently Enrolled',
+    accentColor: 'cobalt',
   },
 ];
 
 export const SKILLS_LEARNING_DATA = {
   index: '05',
   title: 'Skills & Learning',
-  heading: 'An honest foundation built through curiosity and structured practice.',
+  headingSolid: 'An honest foundation',
+  headingOutline: 'built through practice.',
   areas: [
     {
       name: 'Python Programming',
@@ -256,17 +245,18 @@ export const IELTS_DATA = {
   exam: 'IELTS Academic',
   overall: formatBandScore(7.5),
   breakdown: [
-    { skill: 'Listening', score: formatBandScore(9.0) },
-    { skill: 'Reading', score: formatBandScore(7.5) },
-    { skill: 'Writing', score: formatBandScore(6.5) },
-    { skill: 'Speaking', score: formatBandScore(6.5) },
+    { skill: 'Listening', score: formatBandScore(9.0), accent: 'cobalt' },
+    { skill: 'Reading', score: formatBandScore(7.5), accent: 'emerald' },
+    { skill: 'Writing', score: formatBandScore(6.5), accent: 'saffron' },
+    { skill: 'Speaking', score: formatBandScore(6.5), accent: 'coral' },
   ] satisfies IeltsScoreItem[],
 };
 
 export const CONTACT_DATA = {
   index: '07',
   title: 'Contact',
-  heading: "Let's connect.",
+  headingSolid: "Let's",
+  headingOutline: 'connect.',
   invitation:
     'I welcome thoughtful conversations around learning, independent projects, literature, and building useful software.',
   email: 'moni071075@gmail.com',

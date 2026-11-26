@@ -1,5 +1,10 @@
 export type ProjectTopicTone = 'academic' | 'finance' | 'exam';
-export type ProjectLayoutVariant = 'lead' | 'wide-secondary' | 'staggered-portrait';
+export type ExhibitionTileTheme =
+  | 'cobalt'
+  | 'emerald'
+  | 'saffron'
+  | 'coral'
+  | 'cream-ink';
 
 export interface ProjectItem {
   id: string;
@@ -10,9 +15,8 @@ export interface ProjectItem {
   category: string;
   focus: string;
   topicTone: ProjectTopicTone;
+  displayCode: string;
   technologies: string[];
-  coverArtUrl: string;
-  coverArtAlt: string;
   screenshotUrl: string | null;
   screenshotAlt: string;
   githubUrl: string | null;
@@ -21,11 +25,11 @@ export interface ProjectItem {
 
 export interface ExhibitionPanel {
   id: string;
+  index: string;
   title: string;
   subtitle: string;
-  imageUrl: string;
-  imageAlt: string;
-  projectId: string | null;
+  metricOrTag: string;
+  theme: ExhibitionTileTheme;
   targetHref: string;
 }
 
@@ -38,11 +42,21 @@ export interface EducationEntry {
   institution: string;
   streamOrDepartment: string;
   resultOrStatus: string;
+  accentColor: 'saffron' | 'coral' | 'cobalt';
 }
 
 export interface IeltsScoreItem {
   skill: string;
   score: string;
+  accent: 'cobalt' | 'emerald' | 'saffron' | 'coral';
+}
+
+export interface ColorBlockStyle {
+  bg: string;
+  text: string;
+  mutedText: string;
+  accentHex: string;
+  badgeText: string;
 }
 
 export function getAvailableCategories(projects: ProjectItem[]): string[] {
@@ -65,25 +79,75 @@ export function filterProjectsByCategory(
   return projects.filter((project) => project.category === selectedCategory);
 }
 
-export function resolveProjectVisual(project: ProjectItem): {
-  imageUrl: string;
-  imageAlt: string;
-  isScreenshot: boolean;
+export function getProjectColorBlockTheme(tone: ProjectTopicTone): ColorBlockStyle {
+  switch (tone) {
+    case 'academic':
+      return {
+        bg: '#1D4ED8',
+        text: '#F4EFE6',
+        mutedText: 'rgba(244, 239, 230, 0.82)',
+        accentHex: '#FACC15',
+        badgeText: '#93C5FD',
+      };
+    case 'finance':
+      return {
+        bg: '#14532D',
+        text: '#F4EFE6',
+        mutedText: 'rgba(244, 239, 230, 0.82)',
+        accentHex: '#EAB308',
+        badgeText: '#86EFAC',
+      };
+    case 'exam':
+      return {
+        bg: '#EAB308',
+        text: '#121214',
+        mutedText: 'rgba(18, 18, 20, 0.78)',
+        accentHex: '#121214',
+        badgeText: '#FCD34D',
+      };
+  }
+}
+
+export function getExhibitionTileColors(theme: ExhibitionTileTheme): ColorBlockStyle {
+  switch (theme) {
+    case 'cobalt':
+      return getProjectColorBlockTheme('academic');
+    case 'emerald':
+      return getProjectColorBlockTheme('finance');
+    case 'saffron':
+      return getProjectColorBlockTheme('exam');
+    case 'coral':
+      return {
+        bg: '#DC4A38',
+        text: '#F4EFE6',
+        mutedText: 'rgba(244, 239, 230, 0.84)',
+        accentHex: '#121214',
+        badgeText: '#FCA5A5',
+      };
+    case 'cream-ink':
+      return {
+        bg: '#F4EFE6',
+        text: '#121214',
+        mutedText: 'rgba(18, 18, 20, 0.74)',
+        accentHex: '#2563EB',
+        badgeText: '#93C5FD',
+      };
+  }
+}
+
+export function resolveProjectVisualState(project: ProjectItem): {
+  hasScreenshot: boolean;
   captionLabel: string;
 } {
   if (project.screenshotUrl && project.screenshotUrl.trim().length > 0) {
     return {
-      imageUrl: project.screenshotUrl,
-      imageAlt: project.screenshotAlt,
-      isScreenshot: true,
+      hasScreenshot: true,
       captionLabel: 'Application Capture',
     };
   }
   return {
-    imageUrl: project.coverArtUrl,
-    imageAlt: project.coverArtAlt,
-    isScreenshot: false,
-    captionLabel: 'Cover Study · Preview Pending',
+    hasScreenshot: false,
+    captionLabel: 'Typographic Study · Capture Pending',
   };
 }
 
@@ -93,7 +157,11 @@ export function clampStripScrollDelta(
   stepPx: number,
   maxScrollLeft: number,
 ): number {
-  if (maxScrollLeft <= 0 || !Number.isFinite(currentLeft) || !Number.isFinite(stepPx)) {
+  if (
+    maxScrollLeft <= 0 ||
+    !Number.isFinite(currentLeft) ||
+    !Number.isFinite(stepPx)
+  ) {
     return 0;
   }
   const signedStep = direction === 'next' ? Math.abs(stepPx) : -Math.abs(stepPx);
@@ -101,43 +169,6 @@ export function clampStripScrollDelta(
   if (next < 0) return 0;
   if (next > maxScrollLeft) return maxScrollLeft;
   return Math.round(next);
-}
-
-export function getProjectLayoutVariant(
-  index: number,
-  totalCount: number,
-): ProjectLayoutVariant {
-  if (totalCount <= 1 || index === 0) {
-    return 'lead';
-  }
-  return index % 2 === 1 ? 'wide-secondary' : 'staggered-portrait';
-}
-
-export function getProjectTopicClasses(tone: ProjectTopicTone): {
-  surface: string;
-  glow: string;
-  accentLabel: string;
-} {
-  switch (tone) {
-    case 'academic':
-      return {
-        surface: 'bg-gradient-to-br from-[#192231] via-[#13171F] to-[#0E0E10]',
-        glow: 'bg-[radial-gradient(circle_at_80%_20%,rgba(116,154,209,0.2),transparent_62%)]',
-        accentLabel: 'text-[#9CB7DF]',
-      };
-    case 'finance':
-      return {
-        surface: 'bg-gradient-to-br from-[#16241D] via-[#131A16] to-[#0E0E10]',
-        glow: 'bg-[radial-gradient(circle_at_80%_20%,rgba(128,176,144,0.2),transparent_62%)]',
-        accentLabel: 'text-[#A2C7AE]',
-      };
-    case 'exam':
-      return {
-        surface: 'bg-gradient-to-br from-[#281F15] via-[#1B1611] to-[#0E0E10]',
-        glow: 'bg-[radial-gradient(circle_at_80%_20%,rgba(210,164,88,0.2),transparent_62%)]',
-        accentLabel: 'text-[#D6B06C]',
-      };
-  }
 }
 
 export function clampScrollProgress(

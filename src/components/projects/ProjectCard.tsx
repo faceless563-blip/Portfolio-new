@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
-  getProjectTopicClasses,
+  getProjectColorBlockTheme,
   isValidExternalHref,
-  resolveProjectVisual,
+  resolveProjectVisualState,
   type ProjectItem,
 } from '../../utils/portfolio';
+import { ProjectColorPlate } from './ProjectColorPlate';
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -14,81 +15,63 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, onInspect }: ProjectCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
-  const visual = resolveProjectVisual(project);
+  const visualState = resolveProjectVisualState(project);
+  const showScreenshot =
+    visualState.hasScreenshot && Boolean(project.screenshotUrl) && !imgFailed;
   const hasGithub = isValidExternalHref(project.githubUrl);
   const hasLive = isValidExternalHref(project.liveUrl);
-  const topicTheme = getProjectTopicClasses(project.topicTone);
+  const colorTheme = getProjectColorBlockTheme(project.topicTone);
 
   return (
     <article className="group flex h-full flex-col">
-      {/* Gallery Artwork Frame */}
+      {/* Bold Color-Blocked Typographic Plate (or Verified Screenshot) */}
       <button
         type="button"
         onClick={() => onInspect(project)}
         aria-label={`Inspect ${project.title} details`}
-        className="relative block w-full aspect-[3/4] overflow-hidden border border-[#E8E3DA]/16 bg-[#171615] text-left transition-colors duration-300 group-hover:border-[#B08D64]/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B08D64]"
+        className="relative block w-full aspect-[3/4] overflow-hidden border border-[#F4EFE6]/16 bg-[#17171A] text-left transition-transform duration-300 ease-out group-hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
       >
-        {!imgFailed ? (
+        {showScreenshot && project.screenshotUrl ? (
           <img
-            src={visual.imageUrl}
-            alt={visual.imageAlt}
+            src={project.screenshotUrl}
+            alt={project.screenshotAlt}
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div
-            className={`relative flex h-full w-full flex-col justify-between p-6 ${topicTheme.surface}`}
-          >
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 ${topicTheme.glow}`}
-            />
-            <span className={`relative z-10 text-xs ${topicTheme.accentLabel}`}>
-              Plate {project.index}
-            </span>
-            <p className="relative z-10 font-serif text-2xl text-[#ECE7DD]">
-              {project.title}
-            </p>
-          </div>
+          <ProjectColorPlate project={project} interactive />
         )}
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0E0E10]/96 via-[#0E0E10]/70 to-transparent"
-        />
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-4 py-3 text-[11px] tracking-[0.04em] text-[#EAE4D9]">
-          <span>{visual.captionLabel}</span>
-          <span className="tabular-nums text-[#D4AD7A] font-medium">
-            {project.index}
-          </span>
-        </div>
       </button>
 
       {/* Editorial Caption Below Plate */}
       <div className="pt-4 flex flex-1 flex-col justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.1em]">
-            <span className={topicTheme.accentLabel}>{project.category}</span>
-            <span className="text-[#8E877D]" aria-hidden="true">
+            <span
+              className="font-semibold"
+              style={{ color: colorTheme.badgeText }}
+            >
+              {project.category}
+            </span>
+            <span className="text-[#78746C]" aria-hidden="true">
               ·
             </span>
-            <span className="text-[#A8A196]">{project.focus}</span>
+            <span className="text-[#B4AFA6]">{project.focus}</span>
           </div>
 
-          <h3 className="font-serif font-normal text-[1.45rem] md:text-[1.65rem] leading-[1.12] tracking-[-0.015em] text-[#ECE7DD]">
+          <h3 className="font-serif font-normal text-[1.45rem] md:text-[1.65rem] leading-[1.12] tracking-[-0.015em] text-[#F4EFE6]">
             {project.title}
           </h3>
 
-          <p className="text-[13.5px] leading-[1.65] text-[#B5AEA2]">
+          <p className="text-[13.5px] leading-[1.65] text-[#B4AFA6]">
             {project.shortDescription}
           </p>
         </div>
 
-        <div className="mt-auto pt-3 border-t border-[#E8E3DA]/12 space-y-3">
-          <p className="min-h-[2.25rem] text-xs leading-relaxed text-[#9E978C]">
+        <div className="mt-auto pt-3 border-t border-[#F4EFE6]/14 space-y-3">
+          <p className="min-h-[2.25rem] text-xs leading-relaxed text-[#9E998E]">
             {project.technologies.join(' · ')}
           </p>
 
@@ -96,7 +79,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
             <button
               type="button"
               onClick={() => onInspect(project)}
-              className="text-xs font-medium text-[#ECE7DD] underline decoration-[#B08D64]/60 underline-offset-4 transition-colors hover:text-[#B08D64] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B08D64]"
+              className="text-xs font-semibold text-[#F4EFE6] underline decoration-[#2563EB] decoration-2 underline-offset-4 transition-colors hover:text-[#EAB308] hover:decoration-[#EAB308] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
             >
               View Details
             </button>
@@ -107,7 +90,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#ECE7DD] hover:text-[#B08D64] transition-colors"
+                  className="inline-flex items-center gap-1 text-[#F4EFE6] hover:text-[#EAB308] transition-colors"
                 >
                   <span>GitHub</span>
                   <ArrowUpRight className="h-3 w-3" />
@@ -119,7 +102,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#ECE7DD] hover:text-[#B08D64] transition-colors"
+                  className="inline-flex items-center gap-1 text-[#F4EFE6] hover:text-[#EAB308] transition-colors"
                 >
                   <span>Live</span>
                   <ArrowUpRight className="h-3 w-3" />
@@ -127,7 +110,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
               )}
 
               {!hasGithub && !hasLive && (
-                <span className="text-[#8E877D]">Links pending</span>
+                <span className="text-[#8E8980]">Links pending</span>
               )}
             </div>
           </div>

@@ -15,7 +15,7 @@ export function ScrollProgress() {
       className="fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none bg-transparent"
     >
       <motion.div
-        className="h-full origin-left bg-[#A9845D]"
+        className="h-full origin-left bg-[#2563EB]"
         style={{ scaleX: shouldReduceMotion ? scrollYProgress : scaleX }}
       />
     </div>

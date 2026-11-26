@@ -6,10 +6,10 @@ import {
   filterProjectsByCategory,
   formatBandScore,
   getAvailableCategories,
-  getProjectLayoutVariant,
-  getProjectTopicClasses,
+  getExhibitionTileColors,
+  getProjectColorBlockTheme,
   isValidExternalHref,
-  resolveProjectVisual,
+  resolveProjectVisualState,
   sortEducationEntries,
   type EducationEntry,
   type ProjectItem,
@@ -25,9 +25,8 @@ const sampleProjects: ProjectItem[] = [
     category: 'Web Development',
     focus: 'Study Tracking',
     topicTone: 'academic',
+    displayCode: '7.5',
     technologies: ['HTML', 'Web Development'],
-    coverArtUrl: '/src/assets/images/art_ielts_journey_1795723999741.jpg',
-    coverArtAlt: 'Artistic cover study for IELTS Journey',
     screenshotUrl: null,
     screenshotAlt: 'Placeholder',
     githubUrl: null,
@@ -42,9 +41,8 @@ const sampleProjects: ProjectItem[] = [
     category: 'AI-Assisted',
     focus: 'Personal Finance',
     topicTone: 'finance',
+    displayCode: 'LEDGER',
     technologies: ['Google AI Studio', 'Web Application'],
-    coverArtUrl: '/src/assets/images/art_finance_tracker_1795723999773.jpg',
-    coverArtAlt: 'Artistic cover study for Finance Tracker',
     screenshotUrl: '/src/assets/images/custom_capture.png',
     screenshotAlt: 'Finance Tracker UI screenshot',
     githubUrl: null,
@@ -62,6 +60,7 @@ const sampleEducation: EducationEntry[] = [
     institution: 'Sarikal Secondary School',
     streamOrDepartment: 'Science',
     resultOrStatus: 'GPA 4.78',
+    accentColor: 'saffron',
   },
   {
     id: 'hsc',
@@ -72,6 +71,7 @@ const sampleEducation: EducationEntry[] = [
     institution: 'Amrita Lal Dey College',
     streamOrDepartment: 'Science',
     resultOrStatus: 'GPA 3.50',
+    accentColor: 'coral',
   },
 ];
 
@@ -90,16 +90,26 @@ test('filterProjectsByCategory returns matching items or all when All is selecte
   assert.equal(filtered[0].id, 'finance-tracker');
 });
 
-test('resolveProjectVisual falls back honestly to artistic cover study when screenshotUrl is null', () => {
-  const pending = resolveProjectVisual(sampleProjects[0]);
-  assert.equal(pending.isScreenshot, false);
-  assert.equal(pending.imageUrl, sampleProjects[0].coverArtUrl);
-  assert.equal(pending.captionLabel, 'Cover Study · Preview Pending');
+test('resolveProjectVisualState distinguishes typographic study vs live screenshot capture', () => {
+  const pending = resolveProjectVisualState(sampleProjects[0]);
+  assert.equal(pending.hasScreenshot, false);
+  assert.equal(pending.captionLabel, 'Typographic Study · Capture Pending');
 
-  const captured = resolveProjectVisual(sampleProjects[1]);
-  assert.equal(captured.isScreenshot, true);
-  assert.equal(captured.imageUrl, '/src/assets/images/custom_capture.png');
+  const captured = resolveProjectVisualState(sampleProjects[1]);
+  assert.equal(captured.hasScreenshot, true);
   assert.equal(captured.captionLabel, 'Application Capture');
+});
+
+test('getProjectColorBlockTheme and getExhibitionTileColors provide distinct high-contrast palettes', () => {
+  const academic = getProjectColorBlockTheme('academic');
+  const finance = getProjectColorBlockTheme('finance');
+  const exam = getProjectColorBlockTheme('exam');
+  const coral = getExhibitionTileColors('coral');
+
+  assert.notEqual(academic.bg, finance.bg);
+  assert.notEqual(finance.bg, exam.bg);
+  assert.equal(exam.text, '#121214');
+  assert.equal(coral.text, '#F4EFE6');
 });
 
 test('clampStripScrollDelta bounds horizontal gallery strip scroll position safely', () => {
@@ -108,23 +118,6 @@ test('clampStripScrollDelta bounds horizontal gallery strip scroll position safe
   assert.equal(clampStripScrollDelta(700, 'next', 320, 800), 800);
   assert.equal(clampStripScrollDelta(150, 'prev', 320, 800), 0);
   assert.equal(clampStripScrollDelta(100, 'next', 320, 0), 0);
-});
-
-test('getProjectLayoutVariant assigns lead, wide-secondary, and staggered-portrait slots', () => {
-  assert.equal(getProjectLayoutVariant(0, 1), 'lead');
-  assert.equal(getProjectLayoutVariant(0, 3), 'lead');
-  assert.equal(getProjectLayoutVariant(1, 3), 'wide-secondary');
-  assert.equal(getProjectLayoutVariant(2, 3), 'staggered-portrait');
-});
-
-test('getProjectTopicClasses returns distinct topic-tailored gradients', () => {
-  const academic = getProjectTopicClasses('academic');
-  const finance = getProjectTopicClasses('finance');
-  const exam = getProjectTopicClasses('exam');
-
-  assert.notEqual(academic.surface, finance.surface);
-  assert.notEqual(finance.surface, exam.surface);
-  assert.ok(academic.glow.includes('radial-gradient'));
 });
 
 test('clampScrollProgress bounds output between 0 and 1 and handles non-scrollable pages', () => {
